@@ -1,6 +1,69 @@
-# Rule-Based Expert System in Racket
+# Racket Expert System
 
-A small rule-based expert system written in Racket for Project 2 of CSC 3315. It has two knowledge bases: one identifies animals from their properties (D1), and the other works out the role a cartoon character plays in its show (D4). It reasons over them with forward chaining (D2) and backward chaining (D3).
+**A rule-based expert system written from scratch in Racket.** You give it if–then rules and some facts, and it reasons
+its way to new conclusions, in both directions:
+
+- **Forward chaining** starts from the facts and derives everything that follows, showing which rule proved each fact.
+- **Backward chaining** starts from a question like "who is a villain?" and works back to the facts that prove it.
+
+It ships with two knowledge bases: one **identifies animals** from what you observe about them, and one works out
+**the role a cartoon character plays** in its story (hero, villain, sidekick…).
+
+> Status: **complete**. Built by a team of four as Project 2 of CSC 3315 (December 2026). All 31 tests pass.
+
+## Example
+
+Ask a question with backward chaining:
+
+```text
+$ racket -l racket/base -t backward.rkt -e "(query '(cheetah ?x))"
+'((cheetah chester))
+
+$ KB=cartoons.kb racket -l racket/base -t backward.rkt -e "(query '(villain ?x))"
+'((villain tom) (villain ursula) (villain mother-gothel) (villain hans) (villain dame-devin) (villain evil-queen))
+```
+
+Or derive everything with forward chaining. Each conclusion shows the rule and the facts behind it:
+
+```text
+$ racket -l racket/base -t forward.rkt -e "(show-forward)"
+(albatross alba)
+   by R15 from ((bird alba) (is-good-flyer alba))
+(bird alba)
+   by R4 from ((flies alba) (lays-eggs alba))
+(carnivore chester)
+   by R5 from ((mammal chester) (eats-meat chester))
+...
+```
+
+The rules are plain data, so a new domain needs no new code:
+
+```racket
+(R9 (if (mammal ?x) (carnivore ?x) (has-tawny-color ?x) (has-dark-spots ?x))
+    (then (cheetah ?x)))
+```
+
+## How it works
+
+```text
+ animals.kb / cartoons.kb ──▶ load.rkt ──▶ indexed rules and facts
+                                                │
+                       ┌────────────────────────┴────────────────────────┐
+                       ▼                                                 ▼
+              forward.rkt                                        backward.rkt
+   facts ──▶ fire every rule whose "if" part          goal ──▶ find rules that conclude it
+             matches ──▶ new facts ──▶ repeat                   ──▶ prove each "if" part in turn
+             until nothing new                                   (with cycle detection)
+                       └───────────────── both use unify.rkt ────────────┘
+                                 (pattern matching with ?variables)
+```
+
+- **Unification** (`unify.rkt`) matches patterns such as `(cheetah ?x)` against facts such as `(cheetah chester)`,
+  following the algorithm in *Artificial Intelligence: A Modern Approach* (AIMA, Fig. 9.1).
+- **Indexing** (`load.rkt`) keeps facts and rules in hash tables, so the engine only looks at rules that could apply.
+- **Forward chaining** (AIMA Fig. 9.3) only re-checks the rules that use a newly derived fact, and can save its
+  results to `derived.kb`.
+- **Backward chaining** (AIMA Fig. 9.6) returns every answer it can prove, and never loops forever on circular rules.
 
 ## Team
 
