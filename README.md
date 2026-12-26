@@ -1,6 +1,6 @@
-# Racket Expert System
+# Sherlog: a Racket inference engine
 
-**A rule-based expert system written from scratch in Racket.** You give it if–then rules and some facts, and it reasons
+**Sherlog is a rule-based inference engine (an expert system) written from scratch in Racket.** You give it if–then rules and some facts, and it reasons
 its way to new conclusions, in both directions:
 
 - **Forward chaining** starts from the facts and derives everything that follows, showing which rule proved each fact.
